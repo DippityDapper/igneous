@@ -1,7 +1,10 @@
 #include "igneous/input/InputMapLoader.hpp"
 
 #include "igneous/input/GamepadAxis.hpp"
+#include "igneous/input/GamepadButtons.hpp"
 #include "igneous/input/InputBinding.hpp"
+#include "igneous/input/Keys.hpp"
+#include "igneous/input/MouseButtons.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -11,11 +14,7 @@
 #include <stdexcept>
 #include <vector>
 
-#include "SDL3/SDL.h"
 #include "SDL3/SDL_filesystem.h"
-#include "SDL3/SDL_gamepad.h"
-#include "SDL3/SDL_keyboard.h"
-#include "SDL3/SDL_mouse.h"
 
 namespace Engine
 {
@@ -271,90 +270,31 @@ namespace Engine
             return escaped;
         }
 
-        SDL_Keycode ParseKeyName(const std::string& name)
-        {
-            SDL_Keycode key = SDL_GetKeyFromName(name.c_str());
-            if (key != SDLK_UNKNOWN)
-                return key;
-
-            if (name.size() == 1)
-            {
-                std::string upper = name;
-                upper[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(upper[0])));
-                key = SDL_GetKeyFromName(upper.c_str());
-                if (key != SDLK_UNKNOWN)
-                    return key;
-            }
-
-            return SDLK_UNKNOWN;
-        }
-
-        SDL_MouseButtonFlags ParseMouseButtonName(const std::string& name)
+        Keys ParseKeyName(const std::string& name)
         {
             std::string lower = name;
             std::ranges::transform(lower, lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
-            if (lower == "left")
-                return SDL_BUTTON_LEFT;
-            if (lower == "right")
-                return SDL_BUTTON_RIGHT;
-            if (lower == "middle")
-                return SDL_BUTTON_MIDDLE;
-            if (lower == "x1")
-                return SDL_BUTTON_X1;
-            if (lower == "x2")
-                return SDL_BUTTON_X2;
-            return static_cast<SDL_MouseButtonFlags>(0);
+            Keys key{};
+            return KeysFromString(lower.c_str(), key) ? key : Keys::Unknown;
         }
 
-        std::string MouseButtonToString(SDL_MouseButtonFlags button)
+        MouseButtons ParseMouseButtonName(const std::string& name)
         {
-            if (button == SDL_BUTTON_LEFT)
-                return "left";
-            if (button == SDL_BUTTON_RIGHT)
-                return "right";
-            if (button == SDL_BUTTON_MIDDLE)
-                return "middle";
-            if (button == SDL_BUTTON_X1)
-                return "x1";
-            if (button == SDL_BUTTON_X2)
-                return "x2";
-            return "left";
-        }
-
-        SDL_GamepadButton ParseGamepadButtonName(const std::string& name)
-        {
-            SDL_GamepadButton button = SDL_GetGamepadButtonFromString(name.c_str());
-            if (button != SDL_GAMEPAD_BUTTON_INVALID)
-                return button;
-
             std::string lower = name;
             std::ranges::transform(lower, lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
-            struct ButtonAlias
-            {
-                const char* alias;
-                SDL_GamepadButton button;
-            };
+            MouseButtons button{};
+            return MouseButtonsFromString(lower.c_str(), button) ? button : MouseButtons::None;
+        }
 
-            static constexpr ButtonAlias kAliases[] = {
-                {"south", SDL_GAMEPAD_BUTTON_SOUTH},
-                {"east", SDL_GAMEPAD_BUTTON_EAST},
-                {"west", SDL_GAMEPAD_BUTTON_WEST},
-                {"north", SDL_GAMEPAD_BUTTON_NORTH},
-                {"cross", SDL_GAMEPAD_BUTTON_SOUTH},
-                {"circle", SDL_GAMEPAD_BUTTON_EAST},
-                {"square", SDL_GAMEPAD_BUTTON_WEST},
-                {"triangle", SDL_GAMEPAD_BUTTON_NORTH},
-            };
+        GamepadButtons ParseGamepadButtonName(const std::string& name)
+        {
+            std::string lower = name;
+            std::ranges::transform(lower, lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
-            for (const ButtonAlias& alias: kAliases)
-            {
-                if (lower == alias.alias)
-                    return alias.button;
-            }
-
-            return SDL_GAMEPAD_BUTTON_INVALID;
+            GamepadButtons button{};
+            return GamepadButtonsFromString(lower.c_str(), button) ? button : GamepadButtons::None;
         }
 
         std::unique_ptr<InputBinding> ParseBinding(JsonReader& reader)
@@ -383,24 +323,24 @@ namespace Engine
 
             if (lowerType == "key")
             {
-                SDL_Keycode key = ParseKeyName(keyName);
-                if (key == SDLK_UNKNOWN)
+                Keys key = ParseKeyName(keyName);
+                if (key == Keys::Unknown || key == Keys::None)
                     throw std::runtime_error("Unknown key name in input map: " + keyName);
                 return MakeKeyBinding(key);
             }
 
             if (lowerType == "mouse")
             {
-                SDL_MouseButtonFlags button = ParseMouseButtonName(buttonName);
-                if (button == static_cast<SDL_MouseButtonFlags>(0))
+                MouseButtons button = ParseMouseButtonName(buttonName);
+                if (button == MouseButtons::None)
                     throw std::runtime_error("Unknown mouse button in input map: " + buttonName);
                 return MakeMouseButtonBinding(button);
             }
 
             if (lowerType == "gamepad_button")
             {
-                SDL_GamepadButton button = ParseGamepadButtonName(buttonName);
-                if (button == SDL_GAMEPAD_BUTTON_INVALID)
+                GamepadButtons button = ParseGamepadButtonName(buttonName);
+                if (button == GamepadButtons::None)
                     throw std::runtime_error("Unknown gamepad button in input map: " + buttonName);
                 return MakeGamepadButtonBinding(button);
             }
@@ -427,21 +367,21 @@ namespace Engine
                 {
                     const auto& keyBinding = static_cast<const KeyBinding&>(binding);
                     output << "key\",\n";
-                    output << "          \"key\": \"" << EscapeJsonString(SDL_GetKeyName(keyBinding.GetKey())) << "\"\n";
+                    output << "          \"key\": \"" << EscapeJsonString(KeysToString(keyBinding.GetKey())) << "\"\n";
                     break;
                 }
                 case InputBindingType::Mouse:
                 {
                     const auto& mouseBinding = static_cast<const MouseButtonBinding&>(binding);
                     output << "mouse\",\n";
-                    output << "          \"button\": \"" << MouseButtonToString(mouseBinding.GetButton()) << "\"\n";
+                    output << "          \"button\": \"" << MouseButtonsToString(mouseBinding.GetButton()) << "\"\n";
                     break;
                 }
                 case InputBindingType::GamepadButton:
                 {
                     const auto& gamepadBinding = static_cast<const GamepadButtonBinding&>(binding);
                     output << "gamepad_button\",\n";
-                    output << "          \"button\": \"" << EscapeJsonString(SDL_GetGamepadStringForButton(gamepadBinding.GetButton())) << "\"\n";
+                    output << "          \"button\": \"" << EscapeJsonString(GamepadButtonsToString(gamepadBinding.GetButton())) << "\"\n";
                     break;
                 }
                 case InputBindingType::GamepadAxis:

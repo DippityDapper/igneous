@@ -41,8 +41,6 @@ namespace Engine
 
       public:
 
-        static void ResetForTests();
-
         explicit Camera();
 
         Camera(float x, float y, float _zoom);

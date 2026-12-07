@@ -8,9 +8,6 @@
 /CMakeFiles/
 /cmake_install.cmake
 /compile_commands.json
-/CTestTestfile.cmake
-/DartConfiguration.tcl
-/Testing/
 
 # --- IDE / editor (local; use CMakePresets.json + docs/how-to-build.md) ---
 .vscode/
@@ -31,10 +28,6 @@ imgui.ini
 
 # --- Proprietary or machine-local SDKs ---
 libs/steamworks/
-
-# --- Local scratch / test checkouts ---
-tower-of-riz/
-_game_test/
 
 # --- Docs tooling (local) ---
 docs/.obsidian/

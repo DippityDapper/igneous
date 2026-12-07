@@ -8,8 +8,11 @@
 
 #include "igneous/engine/Vec2.hpp"
 #include "igneous/input/GamepadAxis.hpp"
+#include "igneous/input/GamepadButtons.hpp"
 #include "igneous/input/InputEvent.hpp"
 #include "igneous/input/InputLayer.hpp"
+#include "igneous/input/Keys.hpp"
+#include "igneous/input/MouseButtons.hpp"
 #include "SDL3/SDL_events.h"
 
 namespace Engine
@@ -36,15 +39,13 @@ namespace Engine
 
         static inline std::map<std::string, std::unique_ptr<InputLayer>> layers{};
 
-        static inline std::unordered_map<SDL_Keycode, InputEvent> keyEvents{};
+        static inline std::unordered_map<Keys, InputEvent> keyEvents{};
 
-        static inline std::unordered_map<SDL_MouseButtonFlags, InputEvent> mouseEvents{};
+        static inline std::unordered_map<MouseButtons, InputEvent> mouseEvents{};
 
         static inline std::unordered_map<SDL_JoystickID, SDL_Gamepad*> gamepads{};
 
-        static inline std::unordered_map<SDL_JoystickID, std::unordered_map<SDL_GamepadButton, InputEvent>> gamepadButtonEvents{};
-
-        static inline std::unordered_map<SDL_JoystickID, std::unordered_map<SDL_GamepadAxis, float>> gamepadAxisValues{};
+        static inline std::unordered_map<SDL_JoystickID, std::unordered_map<GamepadButtons, InputEvent>> gamepadButtonEvents{};
 
         static inline std::unordered_map<SDL_JoystickID, std::unordered_map<GamepadAxis, SemanticAxisState>> gamepadSemanticAxisStates{};
 
@@ -69,10 +70,6 @@ namespace Engine
         static bool Init();
 
         static bool InitGamepads();
-
-        static void ResetForTests();
-
-        static void RestoreBaseline();
 
         static void ResetEvents();
 
@@ -100,39 +97,39 @@ namespace Engine
 
         static float GetAxis(const std::string& positiveAction, const std::string& negativeAction);
 
-        static void HandleKey(SDL_Keycode key);
+        static void HandleKey(Keys key);
 
-        static void HandleButton(SDL_MouseButtonFlags mouseButton);
+        static void HandleButton(MouseButtons mouseButton);
 
-        static void HandleAllKeys(const std::vector<SDL_Keycode>* exceptions = nullptr);
+        static void HandleAllKeys(const std::vector<Keys>* exceptions = nullptr);
 
-        static void HandleAllButtons(const std::vector<SDL_MouseButtonFlags>* exceptions = nullptr);
+        static void HandleAllButtons(const std::vector<MouseButtons>* exceptions = nullptr);
 
-        static void HandleAllGamepadButtons(const std::vector<SDL_GamepadButton>* exceptions = nullptr);
+        static void HandleAllGamepadButtons(const std::vector<GamepadButtons>* exceptions = nullptr);
 
         static void HandleAllGamepadAxes(const std::vector<GamepadAxis>* exceptions = nullptr);
 
         static void HandleAllInputs(
-            const std::vector<SDL_Keycode>* keyExceptions = nullptr,
-            const std::vector<SDL_MouseButtonFlags>* mouseButtonExceptions = nullptr,
-            const std::vector<SDL_GamepadButton>* gamepadButtonExceptions = nullptr,
+            const std::vector<Keys>* keyExceptions = nullptr,
+            const std::vector<MouseButtons>* mouseButtonExceptions = nullptr,
+            const std::vector<GamepadButtons>* gamepadButtonExceptions = nullptr,
             const std::vector<GamepadAxis>* gamepadAxisExceptions = nullptr);
 
-        static bool IsKeyHandled(SDL_Keycode key);
+        static bool IsKeyHandled(Keys key);
 
-        static bool IsButtonHandled(SDL_MouseButtonFlags mouseButton);
+        static bool IsButtonHandled(MouseButtons mouseButton);
 
-        static bool IsKeyDown(SDL_Keycode key, bool skipIfHandled = true);
+        static bool IsKeyDown(Keys key, bool skipIfHandled = true);
 
-        static bool IsKeyJustPressed(SDL_Keycode key, bool skipIfHandled = true);
+        static bool IsKeyJustPressed(Keys key, bool skipIfHandled = true);
 
-        static bool IsKeyJustReleased(SDL_Keycode key);
+        static bool IsKeyJustReleased(Keys key);
 
-        static bool IsMouseButtonDown(SDL_MouseButtonFlags mouseButton, bool skipIfHandled = true);
+        static bool IsMouseButtonDown(MouseButtons mouseButton, bool skipIfHandled = true);
 
-        static bool IsButtonJustPressed(SDL_MouseButtonFlags mouseButton, bool skipIfHandled = true);
+        static bool IsButtonJustPressed(MouseButtons mouseButton, bool skipIfHandled = true);
 
-        static bool IsButtonJustReleased(SDL_MouseButtonFlags mouseButton);
+        static bool IsButtonJustReleased(MouseButtons mouseButton);
 
         static bool IsWindowResized();
 
@@ -142,29 +139,25 @@ namespace Engine
 
         static Vec2<float> GetMouseWheelVelocity();
 
-        static bool IsGamepadButtonDown(SDL_JoystickID instanceId, SDL_GamepadButton button, bool skipIfHandled = true);
+        static bool IsGamepadButtonDown(SDL_JoystickID instanceId, GamepadButtons button, bool skipIfHandled = true);
 
-        static bool IsGamepadButtonJustPressed(SDL_JoystickID instanceId, SDL_GamepadButton button, bool skipIfHandled = true);
+        static bool IsGamepadButtonJustPressed(SDL_JoystickID instanceId, GamepadButtons button, bool skipIfHandled = true);
 
-        static bool IsGamepadButtonJustReleased(SDL_JoystickID instanceId, SDL_GamepadButton button);
+        static bool IsGamepadButtonJustReleased(SDL_JoystickID instanceId, GamepadButtons button);
 
-        static float GetGamepadAxis(SDL_JoystickID instanceId, SDL_GamepadAxis axis);
+        static float GetGamepadAxis(SDL_JoystickID instanceId, GamepadAxis axis, float deadZone = 0.3f, bool skipIfHandled = true);
 
-        static float GetSemanticGamepadAxis(SDL_JoystickID instanceId, GamepadAxis axis, float deadZone = 0.3f, bool skipIfHandled = true);
+        static void HandleGamepadAxis(SDL_JoystickID instanceId, GamepadAxis axis);
 
-        static void HandleSemanticGamepadAxis(SDL_JoystickID instanceId, GamepadAxis axis);
-
-        static bool IsSemanticGamepadAxisHandled(SDL_JoystickID instanceId, GamepadAxis axis);
+        static bool IsGamepadAxisHandled(SDL_JoystickID instanceId, GamepadAxis axis);
 
         static std::vector<SDL_JoystickID> GetConnectedGamepads();
 
-        static void HandleGamepadButton(SDL_JoystickID instanceId, SDL_GamepadButton button);
+        static void HandleGamepadButton(SDL_JoystickID instanceId, GamepadButtons button);
 
-        static bool IsGamepadButtonHandled(SDL_JoystickID instanceId, SDL_GamepadButton button);
+        static bool IsGamepadButtonHandled(SDL_JoystickID instanceId, GamepadButtons button);
 
-        static Vec2<float> GetGamepadStick(SDL_JoystickID instanceId, SDL_GamepadAxis xAxis, SDL_GamepadAxis yAxis);
-
-        static Vec2<float> GetSemanticGamepadStick(
+        static Vec2<float> GetGamepadStick(
             SDL_JoystickID instanceId,
             GamepadAxis xAxis,
             GamepadAxis yAxis,

@@ -5,6 +5,7 @@ namespace Engine
 
     enum class GamepadAxis
     {
+        None,
         LeftXRight,
         LeftXLeft,
         LeftYUp,

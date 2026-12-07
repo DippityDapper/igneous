@@ -94,17 +94,17 @@ namespace Engine
         return actions;
     }
 
-    void InputMap::AddKeyBinding(const std::string& actionName, SDL_Keycode key)
+    void InputMap::AddKeyBinding(const std::string& actionName, Keys key)
     {
         AddAction(actionName).AddBinding(MakeKeyBinding(key));
     }
 
-    void InputMap::AddMouseBinding(const std::string& actionName, SDL_MouseButtonFlags button)
+    void InputMap::AddMouseBinding(const std::string& actionName, MouseButtons button)
     {
         AddAction(actionName).AddBinding(MakeMouseButtonBinding(button));
     }
 
-    void InputMap::AddGamepadButtonBinding(const std::string& actionName, SDL_GamepadButton button)
+    void InputMap::AddGamepadButtonBinding(const std::string& actionName, GamepadButtons button)
     {
         AddAction(actionName).AddBinding(MakeGamepadButtonBinding(button));
     }

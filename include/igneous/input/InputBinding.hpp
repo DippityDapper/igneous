@@ -1,10 +1,9 @@
 #pragma once
 
 #include "igneous/input/GamepadAxis.hpp"
-
-#include <SDL3/SDL_gamepad.h>
-#include <SDL3/SDL_keycode.h>
-#include <SDL3/SDL_mouse.h>
+#include "igneous/input/GamepadButtons.hpp"
+#include "igneous/input/Keys.hpp"
+#include "igneous/input/MouseButtons.hpp"
 
 #include <memory>
 
@@ -38,7 +37,7 @@ namespace Engine
     {
       public:
 
-        explicit KeyBinding(SDL_Keycode key);
+        explicit KeyBinding(Keys key);
 
         InputBindingType GetType() const override;
 
@@ -48,18 +47,18 @@ namespace Engine
 
         bool IsJustReleased() const override;
 
-        SDL_Keycode GetKey() const;
+        Keys GetKey() const;
 
       private:
 
-        SDL_Keycode key{};
+        Keys key{};
     };
 
     class MouseButtonBinding final : public InputBinding
     {
       public:
 
-        explicit MouseButtonBinding(SDL_MouseButtonFlags button);
+        explicit MouseButtonBinding(MouseButtons button);
 
         InputBindingType GetType() const override;
 
@@ -69,18 +68,18 @@ namespace Engine
 
         bool IsJustReleased() const override;
 
-        SDL_MouseButtonFlags GetButton() const;
+        MouseButtons GetButton() const;
 
       private:
 
-        SDL_MouseButtonFlags button{};
+        MouseButtons button{};
     };
 
     class GamepadButtonBinding final : public InputBinding
     {
       public:
 
-        explicit GamepadButtonBinding(SDL_GamepadButton button);
+        explicit GamepadButtonBinding(GamepadButtons button);
 
         InputBindingType GetType() const override;
 
@@ -90,11 +89,11 @@ namespace Engine
 
         bool IsJustReleased() const override;
 
-        SDL_GamepadButton GetButton() const;
+        GamepadButtons GetButton() const;
 
       private:
 
-        SDL_GamepadButton button{};
+        GamepadButtons button{};
     };
 
     class GamepadAxisBinding final : public InputBinding
@@ -118,11 +117,11 @@ namespace Engine
         GamepadAxis axis{};
     };
 
-    std::unique_ptr<InputBinding> MakeKeyBinding(SDL_Keycode key);
+    std::unique_ptr<InputBinding> MakeKeyBinding(Keys key);
 
-    std::unique_ptr<InputBinding> MakeMouseButtonBinding(SDL_MouseButtonFlags button);
+    std::unique_ptr<InputBinding> MakeMouseButtonBinding(MouseButtons button);
 
-    std::unique_ptr<InputBinding> MakeGamepadButtonBinding(SDL_GamepadButton button);
+    std::unique_ptr<InputBinding> MakeGamepadButtonBinding(GamepadButtons button);
 
     std::unique_ptr<InputBinding> MakeGamepadAxisBinding(GamepadAxis axis);
 

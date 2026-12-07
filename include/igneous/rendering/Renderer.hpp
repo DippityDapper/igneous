@@ -30,8 +30,6 @@ namespace Engine
 
         static void Clean();
 
-        static void ResetForTests();
-
         static void BufferClear();
 
         static void BufferAdd(Vec2<float> position, Sprite* sprite, Camera* camera);

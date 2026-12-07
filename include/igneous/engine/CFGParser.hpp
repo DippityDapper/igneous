@@ -19,8 +19,6 @@ namespace Engine
 
         CFGParser(const CFGParser& other) = delete;
 
-        static void ResetForTests();
-
         static void LoadConfig(const std::string& filePath, const std::string& configName);
 
         static void SaveConfig(const std::string& filePath, const std::string& configName);

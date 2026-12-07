@@ -6,14 +6,14 @@
 
 namespace Engine
 {
-    size_t PacketRouter::Connect(PacketType type, Handler handler)
+    size_t PacketRouter::Connect(uint16_t type, Handler handler)
     {
         const size_t id = nextHandlerId++;
         handlers[type].push_back({id, std::move(handler)});
         return id;
     }
 
-    void PacketRouter::Dispatch(PacketType type, uint32_t peerId, const std::vector<uint8_t>& data)
+    void PacketRouter::Dispatch(uint16_t type, uint32_t peerId, const std::vector<uint8_t>& data)
     {
         auto it = handlers.find(type);
         if (it == handlers.end())
@@ -26,11 +26,11 @@ namespace Engine
 
     void PacketRouter::DispatchMessage(uint32_t peerId, const std::vector<uint8_t>& data)
     {
-        const PacketType type = static_cast<PacketType>(NetworkProtocol::ReadPacketHeader(data));
+        const uint16_t type = NetworkProtocol::ReadPacketHeader(data);
         Dispatch(type, peerId, data);
     }
 
-    void PacketRouter::Disconnect(PacketType type, size_t handlerId)
+    void PacketRouter::Disconnect(uint16_t type, size_t handlerId)
     {
         auto it = handlers.find(type);
         if (it == handlers.end())

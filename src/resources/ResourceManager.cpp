@@ -9,34 +9,6 @@
 
 namespace Engine
 {
-    void ResourceManager::ResetForTests()
-    {
-        spritesByZIndex.clear();
-        spriteIterators.clear();
-        textures.clear();
-        texturePathLookup.clear();
-        textureIdToPath.clear();
-        scaleMode = SDL_SCALEMODE_LINEAR;
-        sounds.clear();
-        soundPathLookup.clear();
-        soundIdToPath.clear();
-        nextSpriteId = 1;
-        nextTextureId = 1;
-        nextSoundId = 1;
-
-        if (mixer)
-        {
-            for (const auto& kvp: tracks)
-            {
-                MIX_DestroyTrack(kvp.first);
-            }
-            tracks.clear();
-            MIX_DestroyMixer(mixer);
-            mixer = nullptr;
-            MIX_Quit();
-        }
-    }
-
     int ResourceManager::AllocateSpriteId()
     {
         return nextSpriteId++;

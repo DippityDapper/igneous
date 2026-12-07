@@ -75,8 +75,6 @@ namespace Engine
 
         static void Clean();
 
-        static void ResetForTests();
-
       public:
 
         ResourceManager(const ResourceManager& other) = delete;

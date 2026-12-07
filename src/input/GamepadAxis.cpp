@@ -8,6 +8,8 @@ namespace Engine
     {
         switch (axis)
         {
+            case GamepadAxis::None:
+                return "none";
             case GamepadAxis::LeftXRight:
                 return "left_x_right";
             case GamepadAxis::LeftXLeft:
@@ -29,7 +31,7 @@ namespace Engine
             case GamepadAxis::TriggerRight:
                 return "trigger_right";
         }
-        return "left_x_left";
+        return "none";
     }
 
     bool GamepadAxisFromString(const char* name, GamepadAxis& outAxis)
@@ -44,6 +46,7 @@ namespace Engine
         };
 
         static constexpr AxisName kAxisNames[] = {
+            {"none", GamepadAxis::None},
             {"left_x_right", GamepadAxis::LeftXRight},
             {"left_x_left", GamepadAxis::LeftXLeft},
             {"left_y_up", GamepadAxis::LeftYUp},

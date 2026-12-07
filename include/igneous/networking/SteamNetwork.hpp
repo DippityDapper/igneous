@@ -17,12 +17,17 @@
 #include <steam/steam_api.h>
 
 #include "igneous/engine/ThreadSafeQueue.hpp"
+#include "igneous/networking/INetcodeTuningNetwork.hpp"
 #endif
 
 namespace Engine
 {
 
+#ifdef IGNEOUS_STEAM_ENABLED
+    class SteamNetwork : public NetworkInterface, public ILoopbackNetwork, public INetcodeTuningNetwork
+#else
     class SteamNetwork : public NetworkInterface, public ILoopbackNetwork
+#endif
     {
       private:
         NetworkLoopbackLink loopback{};
@@ -71,15 +76,20 @@ namespace Engine
             return loopback;
         }
 
-        ClientConnectionWatchdog& GetWatchdog()
+#ifdef IGNEOUS_STEAM_ENABLED
+        ClientConnectionWatchdog& GetWatchdog() override
         {
             return clientWatchdog;
         }
 
-#ifdef IGNEOUS_STEAM_ENABLED
-        ServerPeerActivityTracker& GetServerPeers()
+        ServerPeerActivityTracker& GetServerPeers() override
         {
             return serverPeers;
+        }
+#else
+        ClientConnectionWatchdog& GetWatchdog()
+        {
+            return clientWatchdog;
         }
 #endif
 

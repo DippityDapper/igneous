@@ -20,67 +20,49 @@
 #include "igneous/networking/SteamBootstrap.hpp"
 #endif
 
-namespace Engine
-{
-    void Engine::Init()
-    {
+namespace Engine {
+    void Engine::Init() {
         running = true;
         initState = {};
 
-        if (!InitSDL())
-        {
+        if (!InitSDL()) {
             running = false;
             return;
         }
 
-        if (!InitENet())
-        {
+        if (!InitENet()) {
             running = false;
             return;
         }
 
-        if (!Input::Init())
-        {
+        if (!Input::Init()) {
             running = false;
             return;
         }
         initState.input = true;
 
-        if (!SceneManager::Init())
-        {
+        if (!SceneManager::Init()) {
             running = false;
             return;
         }
         initState.sceneManager = true;
     }
 
-    bool Engine::InitSDL()
-    {
-#if defined(IGNEOUS_BUILD_TESTS)
-        if (TestHooks::forceInitSDLFailure)
-        {
-            SDL_Log("SDL init failed: (test hook)");
-            return false;
-        }
-#endif
-
-        if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD))
-        {
+    bool Engine::InitSDL() {
+        if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
             SDL_Log("SDL init failed: %s", SDL_GetError());
             return false;
         }
         initState.sdl = true;
 
-        if (const char* basePath = SDL_GetBasePath())
-        {
+        if (const char *basePath = SDL_GetBasePath()) {
             std::error_code ec;
             std::filesystem::current_path(basePath, ec);
             if (ec)
                 SDL_Log("Failed to set working directory to %s: %s", basePath, ec.message().c_str());
         }
 
-        if (!MIX_Init())
-        {
+        if (!MIX_Init()) {
             SDL_Log("MIX init failed: %s", SDL_GetError());
             SDL_Quit();
             initState.sdl = false;
@@ -97,10 +79,8 @@ namespace Engine
         return true;
     }
 
-    bool Engine::InitENet()
-    {
-        if (enet_initialize() < 0)
-        {
+    bool Engine::InitENet() {
+        if (enet_initialize() < 0) {
             SDL_Log("Network init failed: %s", SDL_GetError());
             return false;
         }
@@ -109,30 +89,25 @@ namespace Engine
         return true;
     }
 
-    void Engine::HandleEvents()
-    {
+    void Engine::HandleEvents() {
         Window::ResetFrameState();
         Input::ResetEvents();
 
         SDL_Event sdlEvent;
-        while (SDL_PollEvent(&sdlEvent))
-        {
+        while (SDL_PollEvent(&sdlEvent)) {
             ImGui_ImplSDL3_ProcessEvent(&sdlEvent);
 
-            if (sdlEvent.type == SDL_EVENT_QUIT)
-            {
+            if (sdlEvent.type == SDL_EVENT_QUIT) {
                 Quit();
             }
-            if (sdlEvent.type == SDL_EVENT_WINDOW_RESIZED)
-            {
+            if (sdlEvent.type == SDL_EVENT_WINDOW_RESIZED) {
                 Window::OnResize(sdlEvent.window.data1, sdlEvent.window.data2);
             }
 
             Input::HandleEvent(sdlEvent);
         }
 
-        for (const auto& layer: Input::GetInputLayers())
-        {
+        for (const auto &layer: Input::GetInputLayers()) {
             if (Camera::main)
                 Camera::main->HandleEventsInternal(*layer);
             if (SceneManager::GetSceneRoot())
@@ -140,10 +115,8 @@ namespace Engine
         }
     }
 
-    void Engine::Update()
-    {
-        while (running)
-        {
+    void Engine::Update() {
+        while (running) {
             Renderer::BufferClear();
 
             Time::lastTick = Time::currentTick;
@@ -172,22 +145,12 @@ namespace Engine
         }
     }
 
-    void Engine::Clean() const
-    {
+    void Engine::Clean() const {
         if (initState.sceneManager && SceneManager::GetSceneRoot())
             SceneManager::GetSceneRoot()->Clean();
 
         if (initState.sceneManager)
             SceneManager::RemoveSceneRoot();
-
-        if (initState.input)
-        {
-            Input::ResetForTests();
-            Input::RestoreBaseline();
-        }
-
-        Camera::ResetForTests();
-        Time::ResetForTests();
 
         if (initState.sdl)
             ResourceManager::Clean();
@@ -200,25 +163,14 @@ namespace Engine
             SteamBootstrap::Shutdown();
 #endif
 
-        if (initState.sdl)
-        {
+        if (initState.sdl) {
             Renderer::Clean();
             Window::Clean();
             SDL_Quit();
         }
     }
 
-    void Engine::Quit()
-    {
+    void Engine::Quit() {
         running = false;
     }
-
-#if defined(IGNEOUS_BUILD_TESTS)
-    void Engine::ResetForTests()
-    {
-        running = true;
-        initState = {};
-        TestHooks::Reset();
-    }
-#endif
 }

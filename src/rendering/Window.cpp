@@ -46,13 +46,6 @@ namespace Engine
         }
     }
 
-    void Window::ResetForTests()
-    {
-        Clean();
-        viewport = {0, 0};
-        wasResized = false;
-    }
-
     SDL_Window* Window::GetWindow()
     {
         return window;

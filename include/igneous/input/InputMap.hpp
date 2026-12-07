@@ -36,11 +36,11 @@ namespace Engine
 
         const std::vector<std::unique_ptr<InputAction>>& GetActions() const;
 
-        void AddKeyBinding(const std::string& actionName, SDL_Keycode key);
+        void AddKeyBinding(const std::string& actionName, Keys key);
 
-        void AddMouseBinding(const std::string& actionName, SDL_MouseButtonFlags button);
+        void AddMouseBinding(const std::string& actionName, MouseButtons button);
 
-        void AddGamepadButtonBinding(const std::string& actionName, SDL_GamepadButton button);
+        void AddGamepadButtonBinding(const std::string& actionName, GamepadButtons button);
 
         void AddGamepadAxisBinding(const std::string& actionName, GamepadAxis axis);
 

@@ -17,8 +17,6 @@ namespace Engine
 
         static bool Init();
 
-        static void ResetForTests();
-
         static void SetSceneRoot(std::unique_ptr<SceneRoot> root);
 
         static void RemoveSceneRoot();

@@ -4,7 +4,7 @@
 
 namespace Engine
 {
-    KeyBinding::KeyBinding(SDL_Keycode key)
+    KeyBinding::KeyBinding(Keys key)
         : key(key)
     {
     }
@@ -29,12 +29,12 @@ namespace Engine
         return Input::IsKeyJustReleased(key);
     }
 
-    SDL_Keycode KeyBinding::GetKey() const
+    Keys KeyBinding::GetKey() const
     {
         return key;
     }
 
-    MouseButtonBinding::MouseButtonBinding(SDL_MouseButtonFlags button)
+    MouseButtonBinding::MouseButtonBinding(MouseButtons button)
         : button(button)
     {
     }
@@ -59,12 +59,12 @@ namespace Engine
         return Input::IsButtonJustReleased(button);
     }
 
-    SDL_MouseButtonFlags MouseButtonBinding::GetButton() const
+    MouseButtons MouseButtonBinding::GetButton() const
     {
         return button;
     }
 
-    GamepadButtonBinding::GamepadButtonBinding(SDL_GamepadButton button)
+    GamepadButtonBinding::GamepadButtonBinding(GamepadButtons button)
         : button(button)
     {
     }
@@ -104,7 +104,7 @@ namespace Engine
         return false;
     }
 
-    SDL_GamepadButton GamepadButtonBinding::GetButton() const
+    GamepadButtons GamepadButtonBinding::GetButton() const
     {
         return button;
     }
@@ -123,7 +123,7 @@ namespace Engine
     {
         for (SDL_JoystickID deviceId: Input::GetConnectedGamepads())
         {
-            float value = Input::GetSemanticGamepadAxis(deviceId, axis);
+            float value = Input::GetGamepadAxis(deviceId, axis);
             if (value != 0.0f)
                 return value;
         }
@@ -145,17 +145,17 @@ namespace Engine
         return axis;
     }
 
-    std::unique_ptr<InputBinding> MakeKeyBinding(SDL_Keycode key)
+    std::unique_ptr<InputBinding> MakeKeyBinding(Keys key)
     {
         return std::make_unique<KeyBinding>(key);
     }
 
-    std::unique_ptr<InputBinding> MakeMouseButtonBinding(SDL_MouseButtonFlags button)
+    std::unique_ptr<InputBinding> MakeMouseButtonBinding(MouseButtons button)
     {
         return std::make_unique<MouseButtonBinding>(button);
     }
 
-    std::unique_ptr<InputBinding> MakeGamepadButtonBinding(SDL_GamepadButton button)
+    std::unique_ptr<InputBinding> MakeGamepadButtonBinding(GamepadButtons button)
     {
         return std::make_unique<GamepadButtonBinding>(button);
     }

@@ -16,6 +16,7 @@
 #include "igneous/networking/ClientConnectionWatchdog.hpp"
 #include "igneous/networking/EnetOutboundOperation.hpp"
 #include "igneous/networking/ILoopbackNetwork.hpp"
+#include "igneous/networking/INetcodeTuningNetwork.hpp"
 #include "igneous/networking/IPeerDisconnectNetwork.hpp"
 #include "igneous/networking/NetworkInterface.hpp"
 #include "igneous/networking/ServerPeerActivityTracker.hpp"
@@ -23,7 +24,7 @@
 namespace Engine
 {
 
-    class ENetNetwork : public NetworkInterface, public ILoopbackNetwork, public IPeerDisconnectNetwork
+    class ENetNetwork : public NetworkInterface, public ILoopbackNetwork, public IPeerDisconnectNetwork, public INetcodeTuningNetwork
     {
       private:
         NetworkLoopbackLink loopback{};
@@ -88,12 +89,12 @@ namespace Engine
             return loopback;
         }
 
-        ClientConnectionWatchdog& GetWatchdog()
+        ClientConnectionWatchdog& GetWatchdog() override
         {
             return clientWatchdog;
         }
 
-        ServerPeerActivityTracker& GetServerPeers()
+        ServerPeerActivityTracker& GetServerPeers() override
         {
             return serverPeers;
         }

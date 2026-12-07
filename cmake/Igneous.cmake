@@ -24,15 +24,14 @@ Add Igneous as a CMake subproject (recommended integration path).
   igneous_add_subdirectory(<source-dir>
       [BINARY_DIR <dir>]
       [BUILD_EXAMPLES]
-      [BUILD_TESTS]
       [STEAM ON|OFF]
   )
 
-When embedded in a game, examples and tests default to OFF unless explicitly
+When embedded in a game, examples default to OFF unless explicitly
 requested.
 #]=======================================================================]
 function(igneous_add_subdirectory IGNEOUS_SOURCE_DIR)
-    set(options BUILD_EXAMPLES BUILD_TESTS)
+    set(options BUILD_EXAMPLES)
     set(oneValueArgs BINARY_DIR STEAM)
     cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "" ${ARGN})
 
@@ -56,10 +55,6 @@ function(igneous_add_subdirectory IGNEOUS_SOURCE_DIR)
 
     if (NOT ARG_BUILD_EXAMPLES)
         set(IGNEOUS_BUILD_EXAMPLES OFF CACHE BOOL "Build engine feature examples" FORCE)
-    endif()
-
-    if (NOT ARG_BUILD_TESTS)
-        set(IGNEOUS_BUILD_TESTS OFF CACHE BOOL "Build engine unit tests" FORCE)
     endif()
 
     if (ARG_STEAM)
@@ -103,7 +98,6 @@ function(igneous_fetch_content)
     include(FetchContent)
 
     set(IGNEOUS_BUILD_EXAMPLES OFF CACHE BOOL "Build engine feature examples" FORCE)
-    set(IGNEOUS_BUILD_TESTS OFF CACHE BOOL "Build engine unit tests" FORCE)
 
     FetchContent_Declare(
             igneous

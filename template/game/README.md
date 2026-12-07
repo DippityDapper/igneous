@@ -36,7 +36,7 @@ This template uses `cmake/Igneous.cmake` from the engine:
 
 | Function | Purpose |
 |----------|---------|
-| `igneous_add_subdirectory(dir)` | Add engine; disables examples/tests by default |
+| `igneous_add_subdirectory(dir)` | Add engine; disables examples by default |
 | `igneous_add_executable(target sources...)` | Create game exe, link engine, copy SDL DLLs |
 | `igneous_link_target(target)` | Link an existing target to Igneous |
 

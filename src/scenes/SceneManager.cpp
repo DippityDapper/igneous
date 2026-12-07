@@ -10,11 +10,6 @@ namespace Engine
         return true;
     }
 
-    void SceneManager::ResetForTests()
-    {
-        RemoveSceneRoot();
-    }
-
     void SceneManager::SetSceneRoot(std::unique_ptr<SceneRoot> root)
     {
         if (!root)

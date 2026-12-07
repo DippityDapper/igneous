@@ -31,8 +31,6 @@ namespace Engine
 
         static void ResetFrameState();
 
-        static void ResetForTests();
-
         static SDL_Window* GetWindow();
     };
 }

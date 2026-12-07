@@ -263,9 +263,4 @@ namespace Engine
         SDL_DestroyRenderer(renderer);
         renderer = nullptr;
     }
-
-    void Renderer::ResetForTests()
-    {
-        Clean();
-    }
 }
